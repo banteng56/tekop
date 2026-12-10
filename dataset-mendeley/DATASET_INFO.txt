@@ -1,0 +1,41 @@
+DATASET MENDELEY UNTUK PROYEK UAS TEKNIK OPTIMASI
+
+Judul: Advertising Performance Based on Personalization Breadth and Depth
+Penulis: Semerádová, Tereza; Weinlich, Petr
+Tahun: 2025
+Versi: 1
+DOI: https://doi.org/10.17632/hh7xps83z5.1
+Sumber: https://data.mendeley.com/datasets/hh7xps83z5/1
+
+LISENSI
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+Teks resmi: https://creativecommons.org/licenses/by/4.0/legalcode
+Cantumkan penulis, judul, tahun, DOI dan lisensi saat memakai atau membagikan data.
+
+KELENGKAPAN
+Seluruh data yang dirilis publik pada versi 1 sudah diunduh: 1 CSV.
+File CSV disimpan utuh tanpa pemotongan atau perubahan isi.
+Daftar publik versi ini tidak menyediakan file raw/full yang lebih besar.
+SHA-256 unduhan cocok dengan hash resmi dari daftar file Mendeley.
+
+HASIL PEMERIKSAAN CSV
+Baris data: 1872
+Kolom: 11
+Kampanye unik: 36
+Periode: 2024-08-04 sampai 2025-07-27
+Nilai kosong: 0
+Ukuran: 133828 byte
+SHA-256: 9b0bc4b5f074255c51fb71943662c0eca9d42580d3b42c66faaa9effd3b0031f
+Kolom: Campaign_ID, Date, Funnel, Retargeting, Audience, Creative, Audience_Size, CTR, Conversions, ROAS, Spend
+
+CATATAN SUMBER
+Deskripsi penerbit menyebut 24 kampanye, sedangkan CSV berisi 36 Campaign_ID unik.
+Deskripsi juga menyebut metrik yang tidak seluruhnya menjadi kolom CSV tersendiri.
+Gunakan struktur dan jumlah data pada CSV untuk analisis dan laporkan perbedaan ini.
+Unit observasi adalah kampanye-minggu. Data cocok untuk pemilihan kampanye atau
+strategi iklan; dataset tidak memuat label tujuh platform seperti jurnal AHP-GA.
+
+BERKAS PENDAMPING
+- datacite-metadata.json: metadata resmi DOI, atribusi dan lisensi.
+- download-manifest.json: daftar file, sumber unduhan dan ringkasan pemeriksaan.
+- SHA256SUMS.txt: checksum CSV.

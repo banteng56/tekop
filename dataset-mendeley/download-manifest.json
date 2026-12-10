@@ -1,0 +1,39 @@
+{
+  "source": "https://data.mendeley.com/datasets/hh7xps83z5/1",
+  "version": 1,
+  "published_data_file_count": 1,
+  "file_list_source": "https://data.mendeley.com/public-api/datasets/hh7xps83z5/files?folder_id=root&version=1",
+  "file_list_note": "Snapshot of the official file listing verified during this download session.",
+  "files": [
+    {
+      "filename": "Coffeeshop_Personalization_Campaign_Data.csv",
+      "id": "6a468abc-ee23-4452-a2dd-b496a2df153f",
+      "download_url": "https://data.mendeley.com/public-files/datasets/hh7xps83z5/files/6a468abc-ee23-4452-a2dd-b496a2df153f/file_downloaded",
+      "size": 133828,
+      "official_sha256": "9b0bc4b5f074255c51fb71943662c0eca9d42580d3b42c66faaa9effd3b0031f"
+    }
+  ],
+  "local_csv_verification": {
+    "rows": 1872,
+    "columns": 11,
+    "column_names": [
+      "Campaign_ID",
+      "Date",
+      "Funnel",
+      "Retargeting",
+      "Audience",
+      "Creative",
+      "Audience_Size",
+      "CTR",
+      "Conversions",
+      "ROAS",
+      "Spend"
+    ],
+    "campaigns": 36,
+    "date_min": "2024-08-04",
+    "date_max": "2025-07-27",
+    "empty_values": 0,
+    "bytes": 133828,
+    "sha256": "9b0bc4b5f074255c51fb71943662c0eca9d42580d3b42c66faaa9effd3b0031f"
+  }
+}

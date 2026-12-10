@@ -1,0 +1,8 @@
+numpy
+pandas
+matplotlib
+plotly
+streamlit
+ipykernel
+nbformat
+nbclient

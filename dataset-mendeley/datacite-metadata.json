@@ -1,0 +1,181 @@
+{
+  "data": {
+    "id": "10.17632/hh7xps83z5.1",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.17632/hh7xps83z5.1",
+      "prefix": "10.17632",
+      "suffix": "hh7xps83z5.1",
+      "identifiers": [],
+      "alternateIdentifiers": [],
+      "creators": [
+        {
+          "name": "Semerádová, Tereza",
+          "nameType": "Personal",
+          "givenName": "Tereza",
+          "familyName": "Semerádová",
+          "affiliation": [],
+          "nameIdentifiers": []
+        },
+        {
+          "name": "Weinlich, Petr",
+          "nameType": "Personal",
+          "givenName": "Petr",
+          "familyName": "Weinlich",
+          "affiliation": [
+            "Technicka Univerzita v Liberci Ekonomicka Fakulta"
+          ],
+          "nameIdentifiers": [
+            {
+              "schemeUri": "https://orcid.org",
+              "nameIdentifier": "https://orcid.org/0000-0003-0210-3241",
+              "nameIdentifierScheme": "ORCID"
+            }
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "title": "Advertising Performance Based on Personalization Breadth and Depth"
+        }
+      ],
+      "publisher": "Mendeley Data",
+      "container": {},
+      "publicationYear": 2025,
+      "subjects": [
+        {
+          "subject": "Information Systems Management"
+        },
+        {
+          "subject": "Computer in Marketing"
+        },
+        {
+          "subject": "Digital Marketing"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "Technicka Univerzita v Liberci Ekonomicka Fakulta",
+          "nameType": "Organizational",
+          "affiliation": [],
+          "contributorType": "Other",
+          "nameIdentifiers": []
+        }
+      ],
+      "dates": [
+        {
+          "date": "2025-08-11T15:40:11Z",
+          "dateType": "Issued"
+        }
+      ],
+      "language": null,
+      "types": {
+        "ris": "DATA",
+        "bibtex": "misc",
+        "citeproc": "dataset",
+        "schemaOrg": "Dataset",
+        "resourceType": "Dataset",
+        "resourceTypeGeneral": "Dataset"
+      },
+      "relatedIdentifiers": [
+        {
+          "relationType": "IsVersionOf",
+          "relatedIdentifier": "10.17632/hh7xps83z5",
+          "resourceTypeGeneral": "Dataset",
+          "relatedIdentifierType": "DOI"
+        }
+      ],
+      "relatedItems": [],
+      "sizes": [],
+      "formats": [],
+      "version": null,
+      "rightsList": [
+        {
+          "rightsUri": "info:eu-repo/semantics/openAccess"
+        },
+        {
+          "rights": "Creative Commons Attribution 4.0 International",
+          "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+          "schemeUri": "https://spdx.org/licenses/",
+          "rightsIdentifier": "cc-by-4.0",
+          "rightsIdentifierScheme": "SPDX"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "The dataset comprises one year of advertising performance data from Meta Ads, linked with Google Analytics 4 tracking for an e-commerce retailer. Observations are aggregated at the campaign–week level, covering 24 distinct campaigns across multiple funnel stages (TOFU, MOFU, BOFU). Each record contains structural parameters (funnel stage, audience type, retargeting logic, creative personalization depth), behavioral metrics (impressions, click-through rate, conversions, revenue), and cost indicators (advertising spend, ROAS). Audience segmentation includes custom, lookalike, and broad targeting groups, with creative personalization classified as low-complexity or dynamic. Data preprocessing involved removal of incomplete records, normalization of numerical variables, and encoding of categorical features for modeling. The final dataset supports regression modeling, feature importance analysis, and unsupervised clustering to explore the relationship between personalization width/depth and advertising efficiency.",
+          "descriptionType": "Abstract"
+        }
+      ],
+      "geoLocations": [],
+      "fundingReferences": [],
+      "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pgo8cmVzb3VyY2UgeG1sbnM9Imh0dHA6Ly9kYXRhY2l0ZS5vcmcvc2NoZW1hL2tlcm5lbC00IiB4bWxuczp4c2k9Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hLWluc3RhbmNlIiB4c2k6c2NoZW1hTG9jYXRpb249Imh0dHA6Ly9kYXRhY2l0ZS5vcmcvc2NoZW1hL2tlcm5lbC00IGh0dHA6Ly9zY2hlbWEuZGF0YWNpdGUub3JnL21ldGEva2VybmVsLTQuNC9tZXRhZGF0YS54c2QiPgogIDxpZGVudGlmaWVyIGlkZW50aWZpZXJUeXBlPSJET0kiPjEwLjE3NjMyL0hIN1hQUzgzWjUuMTwvaWRlbnRpZmllcj4KICA8Y3JlYXRvcnM+CiAgICA8Y3JlYXRvcj4KICAgICAgPGNyZWF0b3JOYW1lIG5hbWVUeXBlPSJQZXJzb25hbCI+U2VtZXLDoWRvdsOhLCBUZXJlemE8L2NyZWF0b3JOYW1lPgogICAgICA8Z2l2ZW5OYW1lPlRlcmV6YTwvZ2l2ZW5OYW1lPgogICAgICA8ZmFtaWx5TmFtZT5TZW1lcsOhZG92w6E8L2ZhbWlseU5hbWU+CiAgICA8L2NyZWF0b3I+CiAgICA8Y3JlYXRvcj4KICAgICAgPGNyZWF0b3JOYW1lIG5hbWVUeXBlPSJQZXJzb25hbCI+V2VpbmxpY2gsIFBldHI8L2NyZWF0b3JOYW1lPgogICAgICA8Z2l2ZW5OYW1lPlBldHI8L2dpdmVuTmFtZT4KICAgICAgPGZhbWlseU5hbWU+V2VpbmxpY2g8L2ZhbWlseU5hbWU+CiAgICAgIDxuYW1lSWRlbnRpZmllciB4c2k6dHlwZT0ibmFtZUlkZW50aWZpZXIiIG5hbWVJZGVudGlmaWVyU2NoZW1lPSJPUkNJRCIgc2NoZW1lVVJJPSJodHRwczovL29yY2lkLm9yZyI+MDAwMC0wMDAzLTAyMTAtMzI0MTwvbmFtZUlkZW50aWZpZXI+CiAgICAgIDxhZmZpbGlhdGlvbiB4c2k6dHlwZT0iYWZmaWxpYXRpb24iPlRlY2huaWNrYSBVbml2ZXJ6aXRhIHYgTGliZXJjaSBFa29ub21pY2thIEZha3VsdGE8L2FmZmlsaWF0aW9uPgogICAgPC9jcmVhdG9yPgogIDwvY3JlYXRvcnM+CiAgPHRpdGxlcz4KICAgIDx0aXRsZT5BZHZlcnRpc2luZyBQZXJmb3JtYW5jZSBCYXNlZCBvbiBQZXJzb25hbGl6YXRpb24gQnJlYWR0aCBhbmQgRGVwdGg8L3RpdGxlPgogIDwvdGl0bGVzPgogIDxwdWJsaXNoZXI+TWVuZGVsZXkgRGF0YTwvcHVibGlzaGVyPgogIDxwdWJsaWNhdGlvblllYXI+MjAyNTwvcHVibGljYXRpb25ZZWFyPgogIDxyZXNvdXJjZVR5cGUgcmVzb3VyY2VUeXBlR2VuZXJhbD0iRGF0YXNldCI+RGF0YXNldDwvcmVzb3VyY2VUeXBlPgogIDxzdWJqZWN0cz4KICAgIDxzdWJqZWN0PkluZm9ybWF0aW9uIFN5c3RlbXMgTWFuYWdlbWVudDwvc3ViamVjdD4KICAgIDxzdWJqZWN0PkNvbXB1dGVyIGluIE1hcmtldGluZzwvc3ViamVjdD4KICAgIDxzdWJqZWN0PkRpZ2l0YWwgTWFya2V0aW5nPC9zdWJqZWN0PgogIDwvc3ViamVjdHM+CiAgPGNvbnRyaWJ1dG9ycz4KICAgIDxjb250cmlidXRvciBjb250cmlidXRvclR5cGU9Ik90aGVyIj4KICAgICAgPGNvbnRyaWJ1dG9yTmFtZSBuYW1lVHlwZT0iT3JnYW5pemF0aW9uYWwiPlRlY2huaWNrYSBVbml2ZXJ6aXRhIHYgTGliZXJjaSBFa29ub21pY2thIEZha3VsdGE8L2NvbnRyaWJ1dG9yTmFtZT4KICAgIDwvY29udHJpYnV0b3I+CiAgPC9jb250cmlidXRvcnM+CiAgPGRhdGVzPgogICAgPGRhdGUgZGF0ZVR5cGU9Iklzc3VlZCI+MjAyNS0wOC0xMVQxNTo0MDoxMVo8L2RhdGU+CiAgPC9kYXRlcz4KICA8cmVsYXRlZElkZW50aWZpZXJzPgogICAgPHJlbGF0ZWRJZGVudGlmaWVyIHJlc291cmNlVHlwZUdlbmVyYWw9IkRhdGFzZXQiIHJlbGF0ZWRJZGVudGlmaWVyVHlwZT0iRE9JIiByZWxhdGlvblR5cGU9IklzVmVyc2lvbk9mIj4xMC4xNzYzMi9oaDd4cHM4M3o1PC9yZWxhdGVkSWRlbnRpZmllcj4KICA8L3JlbGF0ZWRJZGVudGlmaWVycz4KICA8cmlnaHRzTGlzdD4KICAgIDxyaWdodHMgcmlnaHRzVVJJPSJpbmZvOmV1LXJlcG8vc2VtYW50aWNzL29wZW5BY2Nlc3MiLz4KICAgIDxyaWdodHMgcmlnaHRzVVJJPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS80LjAiPkNyZWF0aXZlIENvbW1vbnMgQXR0cmlidXRpb24gNC4wIEludGVybmF0aW9uYWw8L3JpZ2h0cz4KICA8L3JpZ2h0c0xpc3Q+CiAgPGRlc2NyaXB0aW9ucz4KICAgIDxkZXNjcmlwdGlvbiBkZXNjcmlwdGlvblR5cGU9IkFic3RyYWN0Ij5UaGUgZGF0YXNldCBjb21wcmlzZXMgb25lIHllYXIgb2YgYWR2ZXJ0aXNpbmcgcGVyZm9ybWFuY2UgZGF0YSBmcm9tIE1ldGEgQWRzLCBsaW5rZWQgd2l0aCBHb29nbGUgQW5hbHl0aWNzIDQgdHJhY2tpbmcgZm9yIGFuIGUtY29tbWVyY2UgcmV0YWlsZXIuIE9ic2VydmF0aW9ucyBhcmUgYWdncmVnYXRlZCBhdCB0aGUgY2FtcGFpZ27igJN3ZWVrIGxldmVsLCBjb3ZlcmluZyAyNCBkaXN0aW5jdCBjYW1wYWlnbnMgYWNyb3NzIG11bHRpcGxlIGZ1bm5lbCBzdGFnZXMgKFRPRlUsIE1PRlUsIEJPRlUpLiBFYWNoIHJlY29yZCBjb250YWlucyBzdHJ1Y3R1cmFsIHBhcmFtZXRlcnMgKGZ1bm5lbCBzdGFnZSwgYXVkaWVuY2UgdHlwZSwgcmV0YXJnZXRpbmcgbG9naWMsIGNyZWF0aXZlIHBlcnNvbmFsaXphdGlvbiBkZXB0aCksIGJlaGF2aW9yYWwgbWV0cmljcyAoaW1wcmVzc2lvbnMsIGNsaWNrLXRocm91Z2ggcmF0ZSwgY29udmVyc2lvbnMsIHJldmVudWUpLCBhbmQgY29zdCBpbmRpY2F0b3JzIChhZHZlcnRpc2luZyBzcGVuZCwgUk9BUykuIEF1ZGllbmNlIHNlZ21lbnRhdGlvbiBpbmNsdWRlcyBjdXN0b20sIGxvb2thbGlrZSwgYW5kIGJyb2FkIHRhcmdldGluZyBncm91cHMsIHdpdGggY3JlYXRpdmUgcGVyc29uYWxpemF0aW9uIGNsYXNzaWZpZWQgYXMgbG93LWNvbXBsZXhpdHkgb3IgZHluYW1pYy4gRGF0YSBwcmVwcm9jZXNzaW5nIGludm9sdmVkIHJlbW92YWwgb2YgaW5jb21wbGV0ZSByZWNvcmRzLCBub3JtYWxpemF0aW9uIG9mIG51bWVyaWNhbCB2YXJpYWJsZXMsIGFuZCBlbmNvZGluZyBvZiBjYXRlZ29yaWNhbCBmZWF0dXJlcyBmb3IgbW9kZWxpbmcuIFRoZSBmaW5hbCBkYXRhc2V0IHN1cHBvcnRzIHJlZ3Jlc3Npb24gbW9kZWxpbmcsIGZlYXR1cmUgaW1wb3J0YW5jZSBhbmFseXNpcywgYW5kIHVuc3VwZXJ2aXNlZCBjbHVzdGVyaW5nIHRvIGV4cGxvcmUgdGhlIHJlbGF0aW9uc2hpcCBiZXR3ZWVuIHBlcnNvbmFsaXphdGlvbiB3aWR0aC9kZXB0aCBhbmQgYWR2ZXJ0aXNpbmcgZWZmaWNpZW5jeS48L2Rlc2NyaXB0aW9uPgogIDwvZGVzY3JpcHRpb25zPgo8L3Jlc291cmNlPg==",
+      "url": "https://data.mendeley.com/datasets/hh7xps83z5/1",
+      "contentUrl": null,
+      "metadataVersion": 0,
+      "schemaVersion": "http://datacite.org/schema/kernel-4",
+      "source": "api",
+      "isActive": true,
+      "state": "findable",
+      "reason": null,
+      "viewCount": 0,
+      "viewsOverTime": [],
+      "downloadCount": 0,
+      "downloadsOverTime": [],
+      "referenceCount": 0,
+      "citationCount": 0,
+      "citationsOverTime": [],
+      "partCount": 0,
+      "partOfCount": 0,
+      "versionCount": 0,
+      "versionOfCount": 1,
+      "created": "2025-08-11T15:40:13.000Z",
+      "registered": "2025-08-11T15:40:13.000Z",
+      "published": "2025",
+      "updated": "2025-08-11T15:40:13.000Z"
+    },
+    "relationships": {
+      "client": {
+        "data": {
+          "id": "bl.mendeley",
+          "type": "clients"
+        }
+      },
+      "provider": {
+        "data": {
+          "id": "elsevier",
+          "type": "providers"
+        }
+      },
+      "media": {
+        "data": {
+          "id": "10.17632/hh7xps83z5.1",
+          "type": "media"
+        }
+      },
+      "references": {
+        "data": []
+      },
+      "citations": {
+        "data": []
+      },
+      "parts": {
+        "data": []
+      },
+      "partOf": {
+        "data": []
+      },
+      "versions": {
+        "data": []
+      },
+      "versionOf": {
+        "data": [
+          {
+            "id": "10.17632/hh7xps83z5",
+            "type": "dois"
+          }
+        ]
+      }
+    }
+  }
+}

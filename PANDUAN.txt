@@ -1,0 +1,17 @@
+Jalankan Optimasi_Bobot_AHP_GA.ipynb melalui Jupyter atau VS Code.
+Pilih kernel Python, lalu jalankan sel dari bagian 1 sampai 14.
+Direktori kerja: folder uas-tekop.
+
+Instalasi library:
+python -m pip install -r requirements.txt
+
+Dataset sudah tersedia di data/global_ads_performance_dataset.csv.
+Notebook sudah berisi output hasil eksekusi.
+Tabel CSV dan grafik konvergensi disimpan di folder hasil.
+
+AHP dan GA ditulis manual. Library hanya mendukung pengolahan tabel,
+operasi numerik dasar, grafik, dan eksekusi notebook.
+
+Data: Global Ads Performance (Google, Meta, TikTok), Nudrat Abbas,
+versi 1, lisensi CC0, data sintetis.
+https://www.kaggle.com/datasets/nudratabbas/global-ads-performance-google-meta-tiktok
