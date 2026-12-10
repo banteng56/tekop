@@ -1,7 +1,7 @@
-"""Dasbor Interaktif Streamlit: Optimasi Bobot AHP menggunakan Algoritma Genetika.
+"""Data Storytelling Interaktif: Optimasi Bobot AHP menggunakan Algoritma Genetika.
 
-Proyek UAS Mata Kuliah Teknik Optimasi - S1 Sains Data, UNESA.
-Jalankan dengan perintah:
+Proyek UAS Mata Kuliah Teknik Optimasi - Program Studi S1 Sains Data, UNESA.
+Jalankan secara lokal dengan:
     streamlit run app.py
 """
 
@@ -10,8 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 from solver_ahp_ga import (
@@ -39,27 +39,179 @@ from solver_ahp_ga import (
 )
 
 st.set_page_config(
-    page_title="Optimasi Bobot AHP–GA | UAS Teknik Optimasi",
-    page_icon="📊",
-    layout="wide",
-    initial_sidebar_state="expanded",
+    page_title="Cerita Data: Optimasi Bobot AHP-GA",
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 
-# Gaya CSS ringan agar tampilan kartu metrik & header bersih saat presentasi
+PLOT_CONFIG = {"displayModeBar": False}
+
+COLOR_TEAL = "#0F766E"
+COLOR_BLUE = "#2563EB"
+COLOR_AMBER = "#D97706"
+COLOR_RED = "#B91C1C"
+COLOR_DARK = "#1E293B"
+COLOR_MUTED = "#94A3B8"
+COLOR_LIGHT = "#CBD5E1"
+
+PLATFORM_COLORS = {
+    "TikTok Ads": COLOR_TEAL,
+    "Meta Ads": COLOR_BLUE,
+    "Google Ads": COLOR_AMBER,
+}
+
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
-    div[data-testid="stMetric"] {
-        background-color: rgba(128, 128, 128, 0.08);
-        border: 1px solid rgba(128, 128, 128, 0.2);
-        padding: 0.8rem 1rem;
-        border-radius: 0.6rem;
+    .block-container {
+        max-width: 860px;
+        padding-top: 4.4rem;
+        padding-bottom: 5rem;
+    }
+    .kicker {
+        font-size: 0.76rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748B;
+        margin-bottom: 0.45rem;
+    }
+    .hero-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        line-height: 1.22;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.9rem;
+    }
+    .hero-lead {
+        font-size: 1.08rem;
+        line-height: 1.7;
+        opacity: 0.88;
+        margin-bottom: 1rem;
+    }
+    .quiet-meta {
+        font-size: 0.84rem;
+        color: #64748B;
+        line-height: 1.55;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.28);
+        margin-bottom: 2.2rem;
+    }
+    .chapter-tag {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #0F766E;
+        margin-top: 2.8rem;
+        margin-bottom: 0.25rem;
+    }
+    .chapter-headline {
+        font-size: 1.52rem;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+        margin-bottom: 0.65rem;
+    }
+    .story-p {
+        font-size: 0.99rem;
+        line-height: 1.72;
+        opacity: 0.9;
+        margin-bottom: 1.1rem;
+    }
+    .callout-box {
+        border-left: 3px solid #0F766E;
+        padding: 0.75rem 1.05rem;
+        background-color: rgba(15, 118, 110, 0.06);
+        border-radius: 0 0.35rem 0.35rem 0;
+        font-size: 0.94rem;
+        line-height: 1.65;
+        margin: 1rem 0 1.4rem 0;
+    }
+    .callout-warn {
+        border-left: 3px solid #B91C1C;
+        padding: 0.75rem 1.05rem;
+        background-color: rgba(185, 28, 28, 0.06);
+        border-radius: 0 0.35rem 0.35rem 0;
+        font-size: 0.94rem;
+        line-height: 1.65;
+        margin: 1rem 0 1.4rem 0;
+    }
+    .timeline-bar {
+        display: flex;
+        gap: 6px;
+        margin: 0.8rem 0 1.3rem 0;
+        font-size: 0.82rem;
+    }
+    .tl-seg {
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.35rem;
+        line-height: 1.35;
+    }
+    .tl-train {
+        flex: 6;
+        background-color: rgba(30, 41, 59, 0.10);
+        border: 1px solid rgba(30, 41, 59, 0.20);
+    }
+    .tl-valid {
+        flex: 2;
+        background-color: rgba(217, 119, 6, 0.10);
+        border: 1px solid rgba(217, 119, 6, 0.25);
+    }
+    .tl-test {
+        flex: 3;
+        background-color: rgba(15, 118, 110, 0.12);
+        border: 1px solid rgba(15, 118, 110, 0.28);
+    }
+    .stat-inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.6rem;
+        padding: 0.85rem 0;
+        border-top: 1px solid rgba(148, 163, 184, 0.25);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+        margin: 0.6rem 0 1.4rem 0;
+    }
+    .stat-item .stat-val {
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .stat-item .stat-lbl {
+        font-size: 0.78rem;
+        color: #64748B;
+    }
+    .chart-caption {
+        font-size: 0.82rem;
+        color: #64748B;
+        margin-top: -0.4rem;
+        margin-bottom: 1.2rem;
+        line-height: 1.5;
+    }
+    .control-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #64748B;
+        margin-bottom: 0.35rem;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def base_fig(fig: go.Figure, height: int = 300, **kwargs) -> go.Figure:
+    fig.update_layout(
+        height=height,
+        margin=dict(t=32, b=24, l=12, r=16),
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(size=12),
+        **kwargs,
+    )
+    return fig
 
 
 @st.cache_data(show_spinner=False)
@@ -120,579 +272,693 @@ def cached_benchmark(
     )
 
 
-ds = get_dataset()
-
-# ==============================================================================
-# SIDEBAR: KONTROL PARAMETER SOLVER
-# ==============================================================================
-st.sidebar.title("⚙️ Kontrol Solver AHP–GA")
-st.sidebar.caption("Ubah parameter secara langsung untuk melihat pengaruhnya ke konvergensi, CR, dan rekomendasi.")
-
-# Inisialisasi default session_state sekali saja agar bebas warning Streamlit
+# Default state untuk kontrol GA inline
 _DEFAULTS = {
     "pop_size": 20,
     "generations": 60,
     "mutation_rate": 0.10,
-    "crossover_rate": 0.80,
-    "cr_limit": 0.10,
     "seed": 11,
-    "init_a_label": "2",
-    "init_b_label": "1/2",
-    "init_c_label": "1/3",
+    "cr_limit": 0.10,
 }
 for _k, _v in _DEFAULTS.items():
     st.session_state.setdefault(_k, _v)
 
 
-def _reset_defaults() -> None:
+def _reset_ga_controls() -> None:
     for _k, _v in _DEFAULTS.items():
         st.session_state[_k] = _v
 
 
-st.sidebar.button("↺ Reset ke Konfigurasi Notebook", on_click=_reset_defaults, width="stretch")
+ds = get_dataset()
+raw_df = ds.raw_df
 
-pop_size = st.sidebar.slider("Ukuran Populasi", 10, 80, step=5, key="pop_size")
-generations = st.sidebar.slider("Jumlah Generasi", 10, 120, step=5, key="generations")
-mutation_rate = st.sidebar.slider("Probabilitas Mutasi", 0.05, 0.50, step=0.05, key="mutation_rate")
-crossover_rate = st.sidebar.slider("Probabilitas Crossover", 0.50, 1.00, step=0.05, key="crossover_rate")
-cr_limit = st.sidebar.slider("Batas Konsistensi (CR maks)", 0.05, 0.15, step=0.01, key="cr_limit")
-seed = int(st.sidebar.number_input("Random Seed", min_value=1, max_value=9999, step=1, key="seed"))
-
-saaty_labels = [format_saaty(v) for v in SAATY_SCALE]
-saaty_map = dict(zip(saaty_labels, SAATY_SCALE))
-
-with st.sidebar.expander("🔧 Pengaturan Baseline AHP Awal"):
-    st.caption("Nilai perbandingan berpasangan skala Saaty sebelum dioptimasi GA.")
-    init_a_label = st.select_slider("CTR dibanding CPC (a)", options=saaty_labels, key="init_a_label")
-    init_b_label = st.select_slider("CTR dibanding CVR (b)", options=saaty_labels, key="init_b_label")
-    init_c_label = st.select_slider("CPC dibanding CVR (c)", options=saaty_labels, key="init_c_label")
-    initial_genes = (saaty_map[init_a_label], saaty_map[init_b_label], saaty_map[init_c_label])
-
+# Hitung baseline & ringkasan global
+initial_genes = tuple(DEFAULT_INITIAL_GENES)
 initial_weights, initial_cr = ahp(initial_genes)
 
-# Jalankan solver (otomatis ter-cache untuk tiap kombinasi parameter)
+overall = (
+    raw_df.groupby("platform")[["impressions", "clicks", "ad_spend", "conversions", "revenue"]]
+    .sum()
+    .reindex(PLATFORMS)
+)
+overall["CTR"] = (overall["clicks"] / overall["impressions"]) * 100
+overall["CPC"] = overall["ad_spend"] / overall["clicks"]
+overall["CVR"] = (overall["conversions"] / overall["clicks"]) * 100
+overall["ROAS"] = overall["revenue"] / overall["ad_spend"]
+
+total_spend = raw_df["ad_spend"].sum()
+total_rev = raw_df["revenue"].sum()
+
+# ==============================================================================
+# PEMBUKA / HOOK
+# ==============================================================================
+st.markdown('<div class="kicker">Proyek UAS Teknik Optimasi &middot; S1 Sains Data UNESA</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="hero-title">'
+    "Mengapa Intuisi Kita Salah Memeringkat Platform Iklan — dan Bagaimana Algoritma Genetika Memperbaikinya"
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="hero-lead">'
+    "Di akhir setiap bulan, tim pemasaran harus memutuskan urutan prioritas tiga platform iklan "
+    "(Google Ads, Meta Ads, dan TikTok Ads) untuk bulan berikutnya. "
+    "Berbekal 1.800 catatan kampanye sepanjang 2024, cerita ini menelusuri mengapa tebakan bobot kriteria "
+    "yang terdengar masuk akal justru salah mengurutkan platform — dan bagaimana Algoritma Genetika "
+    "menemukan pembobotan AHP yang konsisten sekaligus selaras dengan imbal hasil aktual."
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="quiet-meta">'
+    "Sumber data: Global Ads Performance (Nudrat Abbas, Kaggle, CC0, data sintetis 1.800 baris tahun 2024). "
+    "Adaptasi metode dari Pradini dkk. (2024). Seluruh hasil berlaku untuk eksperimen komputasional ini, "
+    "bukan bukti keunggulan platform di dunia nyata."
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+# ==============================================================================
+# BABAK 1 — SETUP: MENGENAL DATANYA
+# ==============================================================================
+st.markdown('<div class="chapter-tag">01 &middot; Mengenal Data</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="chapter-headline">'
+    "Tingkat konversi ketiganya hampir identik, tetapi biaya klik Google Ads lebih dari dua kali lipat TikTok Ads"
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="story-p">'
+    "Dataset merekam 1.800 kampanye iklan dari Januari hingga Desember 2024 lintas 7 negara, 5 industri "
+    "(EdTech, SaaS, Fintech, E-commerce, Healthcare), dan 4 format iklan (Search, Video, Shopping, Display). "
+    "Setiap bulan, data mentah diringkas menjadi tiga indikator penilai — <strong>CTR</strong> (daya tarik klik), "
+    "<strong>CPC</strong> (biaya per klik), dan <strong>CVR</strong> (rasio konversi) — lalu hasilnya dievaluasi "
+    "terhadap <strong>ROAS</strong> (pendapatan per dolar biaya iklan) di bulan berikutnya."
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    f"""
+    <div class="stat-inline">
+        <div class="stat-item"><div class="stat-val">1.800</div><div class="stat-lbl">Kampanye (Jan-Des 2024)</div></div>
+        <div class="stat-item"><div class="stat-val">3 Platform</div><div class="stat-lbl">Google 720 &middot; Meta 630 &middot; TikTok 450</div></div>
+        <div class="stat-item"><div class="stat-val">${total_spend/1e6:.2f} jt</div><div class="stat-lbl">Total belanja iklan</div></div>
+        <div class="stat-item"><div class="stat-val">${total_rev/1e6:.2f} jt</div><div class="stat-lbl">Total pendapatan (ROAS {total_rev/total_spend:.2f}x)</div></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# Visual 1: Small Multiples 4 panel sejajar dengan spotlight warna (abu-abu untuk konteks, warna untuk temuan)
+order_display = ["TikTok Ads", "Meta Ads", "Google Ads"]
+ov = overall.reindex(order_display)
+
+fig_sm = make_subplots(
+    rows=1,
+    cols=4,
+    shared_yaxes=True,
+    subplot_titles=[
+        "CTR (daya tarik)<br><sup>Benefit: makin tinggi makin baik</sup>",
+        "CPC (biaya per klik)<br><sup>Cost: makin murah makin baik</sup>",
+        "CVR (konversi)<br><sup>Hampir seragam di ~4,6%</sup>",
+        "ROAS (imbal hasil)<br><sup>Acuan evaluasi bulan depan</sup>",
+    ],
+    horizontal_spacing=0.07,
+)
+
+fig_sm.add_trace(go.Bar(
+    y=order_display, x=ov["CTR"], orientation="h",
+    marker_color=[COLOR_TEAL, COLOR_LIGHT, COLOR_MUTED],
+    text=[f"{v:.2f}%" for v in ov["CTR"]], textposition="outside",
+    showlegend=False,
+), row=1, col=1)
+
+fig_sm.add_trace(go.Bar(
+    y=order_display, x=ov["CPC"], orientation="h",
+    marker_color=[COLOR_TEAL, COLOR_LIGHT, COLOR_RED],
+    text=[f"${v:.2f}" for v in ov["CPC"]], textposition="outside",
+    showlegend=False,
+), row=1, col=2)
+
+fig_sm.add_trace(go.Bar(
+    y=order_display, x=ov["CVR"], orientation="h",
+    marker_color=[COLOR_LIGHT, COLOR_LIGHT, COLOR_LIGHT],
+    text=[f"{v:.2f}%" for v in ov["CVR"]], textposition="outside",
+    showlegend=False,
+), row=1, col=3)
+
+fig_sm.add_trace(go.Bar(
+    y=order_display, x=ov["ROAS"], orientation="h",
+    marker_color=[COLOR_TEAL, COLOR_BLUE, COLOR_MUTED],
+    text=[f"{v:.2f}x" for v in ov["ROAS"]], textposition="outside",
+    showlegend=False,
+), row=1, col=4)
+
+fig_sm.update_xaxes(showticklabels=False, showgrid=False, zeroline=False)
+fig_sm.update_xaxes(range=[0, 7.6], row=1, col=1)
+fig_sm.update_xaxes(range=[0, 3.0], row=1, col=2)
+fig_sm.update_xaxes(range=[0, 6.6], row=1, col=3)
+fig_sm.update_xaxes(range=[0, 10.2], row=1, col=4)
+fig_sm.update_yaxes(showgrid=False, categoryorder="array", categoryarray=["Google Ads", "Meta Ads", "TikTok Ads"])
+base_fig(fig_sm, height=235)
+fig_sm.update_layout(margin=dict(t=56, b=10, l=10, r=10))
+st.plotly_chart(fig_sm, width="stretch", config=PLOT_CONFIG)
+st.markdown(
+    '<div class="chart-caption">'
+    "Agregat 2024 (rasio total pembilang dibagi total penyebut). Perhatikan panel CVR yang hampir rata, "
+    "sementara biaya klik Google Ads ($2,16) jauh menekan ROAS-nya (3,47x) dibanding Meta (5,66x) dan TikTok (7,62x)."
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+with st.expander("Lihat pola data bulan ke bulan sepanjang 2024"):
+    monthly_reset = ds.monthly.reset_index()
+    monthly_reset["month_str"] = monthly_reset["month"].astype(str)
+    m_pick = st.radio("Indikator:", ["ROAS", "CPC", "CTR", "CVR"], horizontal=True)
+    fig_m = go.Figure()
+    for p in PLATFORMS:
+        sub = monthly_reset[monthly_reset["platform"] == p]
+        fig_m.add_trace(go.Scatter(
+            x=sub["month_str"], y=sub[m_pick], mode="lines+markers", name=p,
+            line=dict(color=PLATFORM_COLORS[p], width=2.4), marker=dict(size=6),
+        ))
+    base_fig(fig_m, height=270, legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+    fig_m.update_xaxes(showgrid=False)
+    fig_m.update_yaxes(gridcolor="rgba(148, 163, 184, 0.2)", title=m_pick)
+    st.plotly_chart(fig_m, width="stretch", config=PLOT_CONFIG)
+
+# ==============================================================================
+# BABAK 2 — KONFLIK: KENAPA TEBAKAN AWAL MELESET
+# ==============================================================================
+st.markdown('<div class="chapter-tag">02 &middot; Konflik</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="chapter-headline">'
+    "Ketika bobot ditebak secara intuitif, Google Ads dan Meta Ads justru tertukar posisi"
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="story-p">'
+    "Untuk menguji rekomendasi secara realistis (tanpa membocorkan masa depan), 12 bulan data dibagi berurutan "
+    "menjadi 11 pasangan bulan: indikator bulan <em>t</em> memeringkat platform untuk bulan <em>t+1</em>. "
+    "Enam pasang pertama dipakai untuk melatih bobot, dua pasang tengah untuk memilih konfigurasi, dan tiga "
+    "pasang terakhir disimpan tertutup untuk ujian akhir."
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    """
+    <div class="timeline-bar">
+        <div class="tl-seg tl-train"><strong>Train (6 pasang)</strong><br/>Jan-Jun &rarr; target Feb-Jul</div>
+        <div class="tl-seg tl-valid"><strong>Validasi (2)</strong><br/>Jul-Agu &rarr; Agu-Sep</div>
+        <div class="tl-seg tl-test"><strong>Test (3 pasang)</strong><br/>Sep-Nov &rarr; target Okt-Des</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+init_train_corr = mean_correlation(initial_weights, TRAIN_IDX, ds.local_priorities, ds.next_roas)
+init_test_corr = mean_correlation(initial_weights, TEST_IDX, ds.local_priorities, ds.next_roas)
+
+st.markdown(
+    '<div class="story-p">'
+    "Bayangkan di awal kita memakai asumsi AHP yang terdengar wajar bagi banyak pemasar: konversi adalah "
+    "yang terpenting (<strong>CVR 53,9%</strong>), disusul daya tarik klik (<strong>CTR 29,7%</strong>), "
+    "dan terakhir biaya klik (<strong>CPC 16,4%</strong>). Apa yang terjadi saat bobot itu dipakai "
+    "memeringkat platform di Januari untuk menebak ROAS Februari?"
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+# Visual 2: Slope chart peringkat AHP awal vs ROAS aktual (Jan -> Feb 2024)
+jan_scores_init = ds.local_priorities[0] @ initial_weights
+feb_roas = ds.next_roas[0]
+pred_r = ranks(jan_scores_init)
+act_r = ranks(feb_roas)
+
+fig_slope = go.Figure()
+for idx_p, p in enumerate(PLATFORMS):
+    r_left = pred_r[idx_p]
+    r_right = act_r[idx_p]
+    mismatch = r_left != r_right
+    line_color = COLOR_RED if mismatch else COLOR_LIGHT
+    line_width = 3.2 if mismatch else 2.2
+    text_color = COLOR_RED if mismatch else "#64748B"
+
+    fig_slope.add_trace(go.Scatter(
+        x=[0, 1],
+        y=[r_left, r_right],
+        mode="lines+markers",
+        line=dict(color=line_color, width=line_width),
+        marker=dict(size=10, color=line_color),
+        showlegend=False,
+        hoverinfo="skip",
+    ))
+    fig_slope.add_annotation(
+        x=-0.04, y=r_left, xanchor="right", showarrow=False,
+        text=f"<b>#{int(r_left)} {p}</b>  (skor {jan_scores_init[idx_p]:.3f})",
+        font=dict(size=12, color=text_color),
+    )
+    fig_slope.add_annotation(
+        x=1.04, y=r_right, xanchor="left", showarrow=False,
+        text=f"<b>#{int(r_right)} {p}</b>  (ROAS {feb_roas[idx_p]:.2f}x)",
+        font=dict(size=12, color=text_color),
+    )
+
+fig_slope.add_annotation(
+    x=0.5, y=2.52, showarrow=False,
+    text="Posisi tertukar: Meta Ads dikira paling lemah,<br>padahal ROAS-nya jauh di atas Google Ads",
+    font=dict(size=11, color=COLOR_RED),
+)
+fig_slope.update_xaxes(
+    range=[-0.62, 1.65],
+    tickvals=[0, 1],
+    ticktext=["<b>Rekomendasi AHP Awal</b><br>(dari indikator Jan 2024)", "<b>Kenyataan ROAS Aktual</b><br>(teramati Feb 2024)"],
+    showgrid=False, zeroline=False, side="top",
+)
+fig_slope.update_yaxes(
+    range=[3.35, 0.55],
+    showticklabels=False, showgrid=False, zeroline=False,
+)
+base_fig(fig_slope, height=265)
+fig_slope.update_layout(margin=dict(t=55, b=15, l=10, r=10))
+st.plotly_chart(fig_slope, width="stretch", config=PLOT_CONFIG)
+
+st.markdown(
+    f'<div class="callout-warn">'
+    f"<strong>Akar masalahnya:</strong> karena CVR hampir identik di ketiga platform, memberi CVR bobot 53,9% "
+    f"tidak banyak membedakan mereka. Akhirnya CTR yang lebih tinggi mendorong Google Ads ke peringkat 2, "
+    f"mengalahkan Meta Ads yang sebenarnya jauh lebih efisien secara biaya. "
+    f"Sepanjang periode Train maupun Test, korelasi Spearman AHP awal tertahan di <strong>{init_train_corr:.2f}</strong>."
+    f"</div>",
+    unsafe_allow_html=True,
+)
+
+# ==============================================================================
+# BABAK 3 — TITIK BALIK: ALGORITMA GENETIKA MEMBALIK PRIORITAS
+# ==============================================================================
+st.markdown('<div class="chapter-tag">03 &middot; Titik Balik</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="chapter-headline">'
+    "Algoritma Genetika memangkas bobot CVR menjadi 10% dan menaikkan CPC ke 64% sambil menjaga konsistensi AHP"
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="story-p">'
+    "Alih-alih mempertahankan asumsi subjektif, Algoritma Genetika (GA) mencari tiga angka perbandingan "
+    "berpasangan <code>[a, b, c]</code> pada skala Saaty menggunakan data <strong>Train (Jan-Jun)</strong> saja. "
+    "Setiap kandidat diuji konsistensinya: matriks yang tidak logis (<code>CR &gt; batas</code>) langsung "
+    "dikenai penalti sehingga evolusi hanya mempertahankan bobot AHP yang sah secara matematis."
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+# Kontrol GA muncul tepat di sini — bersih, inline, tidak menodong sejak awal halaman
+st.markdown('<div class="control-label">Atur parameter solver GA secara langsung</div>', unsafe_allow_html=True)
+c1, c2, c3, c4, c5 = st.columns([1.2, 1.2, 1.2, 1.0, 1.0])
+pop_size = c1.slider("Populasi", 10, 60, step=5, key="pop_size")
+generations = c2.slider("Generasi", 10, 100, step=5, key="generations")
+mutation_rate = c3.slider("Mutasi", 0.05, 0.50, step=0.05, key="mutation_rate")
+cr_limit = c4.slider("Batas CR", 0.05, 0.15, step=0.01, key="cr_limit")
+seed = int(c5.number_input("Seed", min_value=1, max_value=9999, step=1, key="seed"))
+
+# Jalankan solver dengan parameter aktif
 ga_res, rs_genes, eval_budget = cached_ga_run(
     pop_size=pop_size,
     generations=generations,
     mutation_rate=mutation_rate,
-    crossover_rate=crossover_rate,
+    crossover_rate=0.80,
     seed=seed,
     cr_limit=cr_limit,
     initial_genes=initial_genes,
 )
-
 best_genes = ga_res["best_genes"]
 best_weights = ga_res["best_weights"]
 best_cr = ga_res["best_cr"]
 rs_weights, rs_cr = ahp(rs_genes)
 
-# Hitung evaluasi 4 model pada train, validasi, test
-models = {
-    "Bobot setara": EQUAL_WEIGHTS,
-    "AHP awal": initial_weights,
-    "Random search": rs_weights,
-    "AHP–GA": best_weights,
-}
-eval_rows = []
-for name, w in models.items():
-    eval_rows.append({
-        "Model": name,
-        "Train (Jan–Jun)": mean_correlation(w, TRAIN_IDX, ds.local_priorities, ds.next_roas),
-        "Validasi (Jul–Agu)": mean_correlation(w, VALID_IDX, ds.local_priorities, ds.next_roas),
-        "Test (Sep–Nov → Okt–Des)": mean_correlation(w, TEST_IDX, ds.local_priorities, ds.next_roas),
-    })
-eval_df = pd.DataFrame(eval_rows)
+ga_train_score = mean_correlation(best_weights, TRAIN_IDX, ds.local_priorities, ds.next_roas)
+ga_valid_score = mean_correlation(best_weights, VALID_IDX, ds.local_priorities, ds.next_roas)
+ga_test_score = mean_correlation(best_weights, TEST_IDX, ds.local_priorities, ds.next_roas)
+equal_test_score = mean_correlation(EQUAL_WEIGHTS, TEST_IDX, ds.local_priorities, ds.next_roas)
+rs_test_score = mean_correlation(rs_weights, TEST_IDX, ds.local_priorities, ds.next_roas)
 
-ga_test_score = eval_df.loc[eval_df["Model"] == "AHP–GA", "Test (Sep–Nov → Okt–Des)"].iloc[0]
-init_test_score = eval_df.loc[eval_df["Model"] == "AHP awal", "Test (Sep–Nov → Okt–Des)"].iloc[0]
-dominant_idx = int(np.argmax(best_weights))
+# Visual 3: Dumbbell / Arrow Shift Chart (AHP Awal -> AHP-GA)
+crit_order = ["CVR", "CTR", "CPC"]
+crit_idx = [CRITERIA.index(c) for c in crit_order]
 
-# ==============================================================================
-# HEADER UTAMA
-# ==============================================================================
-st.title("📊 Dasbor Optimasi Bobot AHP–GA")
+fig_shift = go.Figure()
+for y_pos, (cname, ci) in enumerate(zip(crit_order, crit_idx)):
+    w_old = initial_weights[ci] * 100
+    w_new = best_weights[ci] * 100
+    delta = w_new - w_old
+    accent = COLOR_TEAL if delta > 5 else (COLOR_RED if delta < -5 else COLOR_MUTED)
+
+    fig_shift.add_trace(go.Scatter(
+        x=[w_old, w_new], y=[cname, cname],
+        mode="lines",
+        line=dict(color=accent, width=3.2),
+        showlegend=False, hoverinfo="skip",
+    ))
+    fig_shift.add_trace(go.Scatter(
+        x=[w_old], y=[cname],
+        mode="markers+text",
+        marker=dict(size=11, color=COLOR_LIGHT, line=dict(color="#64748B", width=1.5)),
+        text=[f"{w_old:.1f}%"],
+        textposition="bottom center",
+        textfont=dict(size=11, color="#64748B"),
+        name="AHP awal" if y_pos == 0 else None,
+        showlegend=(y_pos == 0),
+        hoverinfo="skip",
+    ))
+    fig_shift.add_trace(go.Scatter(
+        x=[w_new], y=[cname],
+        mode="markers+text",
+        marker=dict(size=13, color=accent),
+        text=[f"<b>{w_new:.1f}%</b> ({delta:+.1f} poin)"],
+        textposition="top center",
+        textfont=dict(size=12, color=accent),
+        name="Hasil AHP-GA" if y_pos == 0 else None,
+        showlegend=(y_pos == 0),
+        hoverinfo="skip",
+    ))
+
+fig_shift.update_xaxes(range=[0, 82], ticksuffix="%", title="Bobot Kriteria (%)", gridcolor="rgba(148, 163, 184, 0.2)")
+fig_shift.update_yaxes(showgrid=False)
+base_fig(fig_shift, height=255, legend=dict(orientation="h", yanchor="bottom", y=1.04, xanchor="right", x=1))
+st.plotly_chart(fig_shift, width="stretch", config=PLOT_CONFIG)
 st.markdown(
-    "**Pemilihan Platform Iklan Digital (`Google Ads`, `Meta Ads`, `TikTok Ads`) Berbasis Kinerja Kampanye** · "
-    "UAS Teknik Optimasi — S1 Sains Data UNESA"
+    f'<div class="chart-caption">'
+    f"Gen terbaik ditemukan: <strong>[{', '.join(format_saaty(g) for g in best_genes)}]</strong> "
+    f"dengan <strong>CR = {best_cr:.4f}</strong> ({'konsisten, di bawah batas' if best_cr <= cr_limit else 'melewati batas'} {cr_limit:.2f}), "
+    f"waktu komputasi {ga_res['elapsed']*1000:.0f} ms ({eval_budget:,} evaluasi)."
+    f"</div>",
+    unsafe_allow_html=True,
 )
 
-st.info(
-    "Catatan: Dataset `global_ads_performance_dataset.csv` (1.800 baris, 2024) bersifat **sintetis**. "
-    "Hasil berlaku untuk eksperimen komputasional ini dan bukan klaim keunggulan platform di dunia nyata."
-)
-
-# Baris KPI Utama
-k1, k2, k3, k4 = st.columns(4)
-k1.metric(
-    "Korelasi Test (AHP–GA)",
-    f"{ga_test_score:.4f}",
-    delta=f"{ga_test_score - init_test_score:+.4f} vs AHP awal",
-)
-k2.metric(
-    "Consistency Ratio (CR)",
-    f"{best_cr:.4f}",
-    delta="Konsisten (≤ batas)" if best_cr <= cr_limit else "Tidak konsisten",
-    delta_color="normal" if best_cr <= cr_limit else "inverse",
-)
-k3.metric(
-    "Kriteria Dominan",
-    f"{CRITERIA[dominant_idx]} ({best_weights[dominant_idx] * 100:.1f}%)",
-    delta=f"Gen: [{', '.join(format_saaty(g) for g in best_genes)}]",
-)
-k4.metric(
-    "Waktu Eksekusi GA",
-    f"{ga_res['elapsed'] * 1000:.1f} ms",
-    delta=f"{eval_budget:,} evaluasi fitness",
-)
-
-# ==============================================================================
-# TABS UTAMA
-# ==============================================================================
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "🏆 Ringkasan & Rekomendasi",
-    "📈 Konvergensi & Front Pareto",
-    "🎚️ Sensitivitas Interaktif",
-    "🔍 Eksplorasi Data & Trace",
-    "📐 Formulasi Matematis",
-])
-
-# ------------------------------------------------------------------------------
-# TAB 1: RINGKASAN & REKOMENDASI
-# ------------------------------------------------------------------------------
-with tab1:
-    c_left, c_right = st.columns([1.15, 1])
-
-    with c_left:
-        st.subheader("Perbandingan Bobot Kriteria")
-        weight_df = pd.DataFrame({
-            "Kriteria": CRITERIA,
-            "Bobot Setara": EQUAL_WEIGHTS,
-            "AHP Awal": initial_weights,
-            "AHP–GA": best_weights,
-        })
-        weight_melt = weight_df.melt(id_vars="Kriteria", var_name="Metode", value_name="Bobot")
-        fig_w = px.bar(
-            weight_melt,
-            x="Kriteria",
-            y="Bobot",
-            color="Metode",
-            barmode="group",
-            text_auto=".3f",
-            color_discrete_sequence=["#94A3B8", "#F59E0B", "#2563EB"],
-        )
-        fig_w.update_layout(yaxis_range=[0, 1], height=340, margin=dict(t=20, b=20))
-        st.plotly_chart(fig_w, width="stretch")
-
-    with c_right:
-        st.subheader("Matriks Perbandingan AHP–GA")
-        details = ahp_details(best_genes)
-        mat_df = pd.DataFrame(details["matrix"], index=CRITERIA, columns=CRITERIA)
-        st.dataframe(mat_df.style.format("{:.4f}"), width="stretch")
-        st.caption(
-            f"λ_max ≈ **{details['eigenvalue']:.4f}** | "
-            f"CI = **{details['ci']:.4f}** | "
-            f"RI (3×3) = **0.58** | "
-            f"CR = **{details['cr']:.4f}** "
-            f"({'✅ Layak' if details['cr'] <= cr_limit else '❌ Melanggar batas'})"
-        )
-        st.markdown("**Evaluasi 4 Model (Rata-rata Korelasi Spearman)**")
-        st.dataframe(
-            eval_df.style.format({
-                "Train (Jan–Jun)": "{:.4f}",
-                "Validasi (Jul–Agu)": "{:.4f}",
-                "Test (Sep–Nov → Okt–Des)": "{:.4f}",
-            }),
-            width="stretch",
-            hide_index=True,
-        )
-
-    st.divider()
-    st.subheader("Rekomendasi Peringkat Platform pada Periode Test (Okt–Des 2024)")
-    rec_df = build_recommendations(best_weights, TEST_IDX, ds.months, ds.local_priorities, ds.next_roas)
-    rec_sorted = rec_df.sort_values(["bulan_target", "peringkat_rekomendasi"])
-
-    col_r1, col_r2 = st.columns([1.2, 1])
-    with col_r1:
-        fig_rec = px.bar(
-            rec_sorted,
-            x="bulan_target",
-            y="skor",
-            color="platform",
-            barmode="group",
-            text_auto=".3f",
-            hover_data=["peringkat_rekomendasi", "ROAS_aktual", "peringkat_ROAS"],
-            labels={"bulan_target": "Bulan Target", "skor": "Skor AHP–GA", "platform": "Platform"},
-            color_discrete_map={
-                "TikTok Ads": "#0EA5E9",
-                "Meta Ads": "#6366F1",
-                "Google Ads": "#F97316",
-            },
-        )
-        fig_rec.update_layout(height=340, margin=dict(t=20, b=20))
-        st.plotly_chart(fig_rec, width="stretch")
-
-    with col_r2:
-        display_rec = rec_sorted[[
-            "bulan_target", "platform", "skor", "peringkat_rekomendasi", "ROAS_aktual", "peringkat_ROAS", "cocok"
-        ]].rename(columns={
-            "bulan_target": "Target",
-            "platform": "Platform",
-            "skor": "Skor",
-            "peringkat_rekomendasi": "Rank Pred",
-            "ROAS_aktual": "ROAS Aktual",
-            "peringkat_ROAS": "Rank ROAS",
-            "cocok": "Cocok",
-        })
-        st.dataframe(
-            display_rec.style.format({"Skor": "{:.4f}", "ROAS Aktual": "{:.4f}"}),
-            width="stretch",
-            hide_index=True,
-            height=340,
-        )
-
-# ------------------------------------------------------------------------------
-# TAB 2: KONVERGENSI & FRONT PARETO
-# ------------------------------------------------------------------------------
-with tab2:
-    st.subheader("Lintasan Konvergensi Run Aktif")
-    gen_axis = list(range(len(ga_res["history"])))
-
+# Visual 4: Proses Optimasi (Konvergensi + Front Pareto berdampingan)
+col_p1, col_p2 = st.columns(2)
+with col_p1:
+    hist = ga_res["history"]
+    gen_axis = list(range(len(hist)))
+    first_peak_gen = int(np.argmax(hist))
     fig_conv = go.Figure()
     fig_conv.add_trace(go.Scatter(
-        x=gen_axis,
-        y=ga_res["history"],
-        mode="lines+markers",
-        name="Fitness Terbaik (Train)",
-        line=dict(color="#2563EB", width=3),
-        marker=dict(size=5),
+        x=gen_axis, y=hist, mode="lines", name="Terbaik (train)",
+        line=dict(color=COLOR_DARK, width=2.8),
     ))
     fig_conv.add_trace(go.Scatter(
-        x=gen_axis,
-        y=ga_res["feasible_mean_history"],
-        mode="lines",
-        name="Rata-rata Kandidat Layak",
-        line=dict(color="#10B981", width=2, dash="dash"),
+        x=gen_axis, y=ga_res["feasible_mean_history"], mode="lines", name="Rata-rata layak",
+        line=dict(color=COLOR_MUTED, width=1.8, dash="dot"),
     ))
-    fig_conv.update_layout(
-        xaxis_title="Generasi",
-        yaxis_title="Korelasi Spearman (Train)",
-        height=350,
-        margin=dict(t=20, b=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    fig_conv.add_annotation(
+        x=first_peak_gen, y=hist[first_peak_gen],
+        text=f"Mencapai {hist[first_peak_gen]:.2f}<br>di gen {first_peak_gen}",
+        showarrow=True, arrowhead=2, ax=32, ay=28,
+        font=dict(size=11, color=COLOR_DARK),
     )
-    st.plotly_chart(fig_conv, width="stretch")
+    base_fig(fig_conv, height=275, title=dict(text="Lintasan Konvergensi GA", font=dict(size=13)))
+    fig_conv.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1))
+    fig_conv.update_xaxes(title="Generasi", showgrid=False)
+    fig_conv.update_yaxes(title="Spearman (Train)", gridcolor="rgba(148, 163, 184, 0.2)")
+    st.plotly_chart(fig_conv, width="stretch", config=PLOT_CONFIG)
 
-    st.divider()
-    col_p1, col_p2 = st.columns([1.25, 1])
+with col_p2:
+    pareto_df = compute_pareto_front(ga_res["archive"], only_feasible=True)
+    infeasible_df = ga_res["archive"][~ga_res["archive"]["layak"]]
+    dominated = pareto_df[~pareto_df["pareto_optimal"]]
+    front = pareto_df[pareto_df["pareto_optimal"]].sort_values("CR")
 
-    with col_p1:
-        st.subheader("Trade-off Multi-Objektif (Front Pareto: Korelasi vs CR)")
-        st.caption(
-            "Menampilkan seluruh kandidat unik yang dieksplorasi GA. Solusi **Pareto optimal** "
-            "adalah kandidat layak yang tidak dapat dinaikkan korelasinya tanpa memperburuk CR (atau sebaliknya)."
-        )
-        pareto_df = compute_pareto_front(ga_res["archive"], only_feasible=True)
-        infeasible_df = ga_res["archive"][~ga_res["archive"]["layak"]]
+    fig_pareto = go.Figure()
+    if not infeasible_df.empty:
+        fig_pareto.add_trace(go.Scatter(
+            x=infeasible_df["CR"], y=infeasible_df["korelasi_train"],
+            mode="markers", name="CR > batas",
+            marker=dict(color=COLOR_LIGHT, size=6, symbol="x"),
+            text=infeasible_df["gen"],
+            hovertemplate="Gen %{text}<br>CR: %{x:.4f}<br>Train: %{y:.4f}<extra></extra>",
+        ))
+    if not dominated.empty:
+        fig_pareto.add_trace(go.Scatter(
+            x=dominated["CR"], y=dominated["korelasi_train"],
+            mode="markers", name="Layak",
+            marker=dict(color="#93C5FD", size=7, opacity=0.75),
+            text=dominated["gen"],
+            hovertemplate="Gen %{text}<br>CR: %{x:.4f}<br>Train: %{y:.4f}<extra></extra>",
+        ))
+    if not front.empty:
+        fig_pareto.add_trace(go.Scatter(
+            x=front["CR"], y=front["korelasi_train"],
+            mode="lines+markers", name="Front Pareto",
+            line=dict(color=COLOR_RED, width=2.2),
+            marker=dict(color=COLOR_RED, size=10, symbol="diamond"),
+            text=front["gen"],
+            hovertemplate="<b>Pareto</b> %{text}<br>CR: %{x:.4f}<br>Train: %{y:.4f}<extra></extra>",
+        ))
+    fig_pareto.add_vline(x=cr_limit, line_dash="dot", line_color=COLOR_RED)
+    base_fig(fig_pareto, height=275, title=dict(text="Trade-off: Korelasi vs. Konsistensi (Pareto)", font=dict(size=13)))
+    fig_pareto.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1))
+    fig_pareto.update_xaxes(title="CR (makin kiri makin konsisten)", showgrid=False)
+    fig_pareto.update_yaxes(title="Spearman (Train)", gridcolor="rgba(148, 163, 184, 0.2)")
+    st.plotly_chart(fig_pareto, width="stretch", config=PLOT_CONFIG)
 
-        fig_pareto = go.Figure()
-        if not infeasible_df.empty:
-            fig_pareto.add_trace(go.Scatter(
-                x=infeasible_df["CR"],
-                y=infeasible_df["korelasi_train"],
-                mode="markers",
-                name="Tidak Layak (CR > batas)",
-                marker=dict(color="#CBD5E1", size=7, symbol="x"),
-                text=infeasible_df["gen"],
-                hovertemplate="Gen: %{text}<br>CR: %{x:.4f}<br>Korelasi: %{y:.4f}<extra></extra>",
-            ))
+r_col1, r_col2 = st.columns([3.5, 1.5])
+r_col1.caption("Setiap perubahan slider langsung menghitung ulang evolusi GA, bobot, konvergensi, Pareto, dan hasil di bawah.")
+r_col2.button("Setelan notebook", on_click=_reset_ga_controls, width="stretch")
 
-        dominated = pareto_df[~pareto_df["pareto_optimal"]]
-        front = pareto_df[pareto_df["pareto_optimal"]].sort_values("CR")
+# ==============================================================================
+# BABAK 4 — RESOLUSI & CATATAN JUJUR (PERIODE TEST)
+# ==============================================================================
+st.markdown('<div class="chapter-tag">04 &middot; Pembuktian pada Periode Baru</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="chapter-headline">'
+    "Pada tiga bulan uji (Okt-Des 2024), urutan rekomendasi cocok sepenuhnya — dengan satu catatan kritis"
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="story-p">'
+    "Bobot hasil GA kemudian dikunci dan diuji pada <strong>Oktober, November, dan Desember 2024</strong> — "
+    "tiga bulan yang tidak pernah dilihat selama optimasi. Untuk memastikan hasilnya bukan kebetulan, "
+    "kita membandingkannya dengan bobot setara, AHP awal, dan pencarian acak (<em>Random Search</em>) "
+    f"yang diberi jatah evaluasi persis sama ({eval_budget:,} evaluasi)."
+    "</div>",
+    unsafe_allow_html=True,
+)
 
-        if not dominated.empty:
-            fig_pareto.add_trace(go.Scatter(
-                x=dominated["CR"],
-                y=dominated["korelasi_train"],
-                mode="markers",
-                name="Layak (Terdoniminasi)",
-                marker=dict(color="#93C5FD", size=8, opacity=0.75),
-                text=dominated["gen"],
-                hovertemplate="Gen: %{text}<br>CR: %{x:.4f}<br>Korelasi: %{y:.4f}<extra></extra>",
-            ))
+col_res1, col_res2 = st.columns([1.05, 1.15])
+with col_res1:
+    m_names = ["AHP awal", "Bobot setara", "Random search", "AHP-GA"]
+    m_vals = [init_test_corr, equal_test_score, rs_test_score, ga_test_score]
+    m_cols = [COLOR_RED, COLOR_LIGHT, COLOR_MUTED, COLOR_TEAL]
 
-        if not front.empty:
-            fig_pareto.add_trace(go.Scatter(
-                x=front["CR"],
-                y=front["korelasi_train"],
-                mode="lines+markers",
-                name="Front Pareto (Non-dominated)",
-                line=dict(color="#DC2626", width=2.5),
-                marker=dict(color="#DC2626", size=11, symbol="diamond"),
-                text=front["gen"],
-                hovertemplate="<b>Pareto</b><br>Gen: %{text}<br>CR: %{x:.4f}<br>Korelasi: %{y:.4f}<extra></extra>",
-            ))
+    fig_cmp = go.Figure(go.Bar(
+        y=m_names, x=m_vals, orientation="h",
+        marker_color=m_cols,
+        text=[f"<b>{v:.2f}</b>" if n == "AHP-GA" else f"{v:.2f}" for n, v in zip(m_names, m_vals)],
+        textposition="outside",
+        showlegend=False,
+    ))
+    fig_cmp.update_xaxes(range=[0, 1.22], showticklabels=False, showgrid=False, zeroline=False)
+    fig_cmp.update_yaxes(showgrid=False)
+    base_fig(fig_cmp, height=245, title=dict(text="Rata-rata Korelasi Spearman pada Test (Okt-Des)", font=dict(size=13)))
+    st.plotly_chart(fig_cmp, width="stretch", config=PLOT_CONFIG)
 
-        fig_pareto.add_vline(x=cr_limit, line_dash="dot", line_color="#EF4444", annotation_text=f"Batas CR = {cr_limit:.2f}")
-        fig_pareto.update_layout(
-            xaxis_title="Consistency Ratio (CR) — makin kecil makin konsisten",
-            yaxis_title="Korelasi Spearman (Train) — makin besar makin baik",
-            height=380,
-            margin=dict(t=25, b=20),
-        )
-        st.plotly_chart(fig_pareto, width="stretch")
+with col_res2:
+    rec_df = build_recommendations(best_weights, TEST_IDX, ds.months, ds.local_priorities, ds.next_roas)
+    rec_sorted = rec_df.sort_values(["bulan_target", "peringkat_rekomendasi"])
+    fig_test = go.Figure()
+    for p in ["TikTok Ads", "Meta Ads", "Google Ads"]:
+        sub = rec_sorted[rec_sorted["platform"] == p]
+        fig_test.add_trace(go.Bar(
+            x=sub["bulan_target"], y=sub["skor"], name=p,
+            marker_color=PLATFORM_COLORS[p],
+            text=[f"#{int(r)} ({roas:.1f}x)" for r, roas in zip(sub["peringkat_rekomendasi"], sub["ROAS_aktual"])],
+            textposition="outside",
+            textfont=dict(size=10),
+        ))
+    fig_test.update_layout(barmode="group", legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1))
+    fig_test.update_xaxes(showgrid=False)
+    fig_test.update_yaxes(range=[0, 0.58], title="Skor AHP-GA", gridcolor="rgba(148, 163, 184, 0.2)")
+    base_fig(fig_test, height=245, title=dict(text="Skor Rekomendasi & ROAS Aktual (Label Batang)", font=dict(size=13)))
+    st.plotly_chart(fig_test, width="stretch", config=PLOT_CONFIG)
 
-    with col_p2:
-        st.subheader("Solusi di Front Pareto")
-        if not front.empty:
-            st.dataframe(
-                front[["gen", "korelasi_train", "CR", "w_CTR", "w_CPC", "w_CVR"]].style.format({
-                    "korelasi_train": "{:.4f}",
-                    "CR": "{:.4f}",
-                    "w_CTR": "{:.4f}",
-                    "w_CPC": "{:.4f}",
-                    "w_CVR": "{:.4f}",
-                }),
-                width="stretch",
-                hide_index=True,
-            )
-        else:
-            st.warning("Tidak ada kandidat layak yang ditemukan pada run ini.")
+st.markdown(
+    f'<div class="callout-box">'
+    f"<strong>Catatan kritis yang perlu disampaikan jujur:</strong> pencarian bobot memang memperbaiki korelasi "
+    f"secara nyata dari <strong>{init_test_corr:.2f}</strong> menjadi <strong>{ga_test_score:.2f}</strong>. "
+    f"Namun <em>Random Search</em> juga mencapai <strong>{rs_test_score:.2f}</strong>. Mengapa? Karena dengan "
+    f"3 kriteria skala Saaty, seluruh ruang pencarian hanya berisi <strong>4.913 kombinasi</strong> "
+    f"(17<sup>3</sup>) dan banyak kombinasi bobot menghasilkan urutan 3 platform yang sama. Jadi pada skala 3 gen ini, "
+    f"eksperimen membuktikan nilai tambah optimasi bobot dibanding tebakan awal, tetapi belum membuktikan "
+    f"keunggulan mekanisme evolusi GA dibanding pencarian acak."
+    f"</div>",
+    unsafe_allow_html=True,
+)
 
-    st.divider()
-    st.subheader("Benchmark 4 Konfigurasi Parameter × 5 Seed (Seperti Bagian 9–10 Notebook)")
-    exp_df, sum_df, mean_curves = cached_benchmark(
-        generations=generations,
-        crossover_rate=crossover_rate,
-        cr_limit=cr_limit,
-        initial_genes=initial_genes,
-    )
-    b1, b2 = st.columns([1.1, 1])
-    with b1:
-        fig_grid = go.Figure()
-        for (p_sz, m_rt), curve in mean_curves.items():
-            fig_grid.add_trace(go.Scatter(
-                x=list(range(len(curve))),
-                y=curve,
-                mode="lines",
-                name=f"Pop {p_sz}, mutasi {m_rt}",
-                line=dict(width=2.5),
-            ))
-        fig_grid.update_layout(
-            xaxis_title="Generasi",
-            yaxis_title="Rata-rata Fitness Terbaik (5 seed)",
-            height=320,
-            margin=dict(t=20, b=20),
-        )
-        st.plotly_chart(fig_grid, width="stretch")
-    with b2:
-        st.dataframe(
-            sum_df.style.format({
-                "mutasi": "{:.2f}",
-                "train_mean": "{:.4f}",
-                "train_std": "{:.4f}",
-                "validasi_mean": "{:.4f}",
-                "validasi_std": "{:.4f}",
-                "test_mean": "{:.4f}",
-                "detik_mean": "{:.4f}",
-            }),
-            width="stretch",
-            hide_index=True,
-        )
-        st.caption(
-            f"Pembanding **Random Search** dengan budget sama ({eval_budget:,} evaluasi, seed {seed}) "
-            f"mencapai korelasi test **{eval_df.loc[eval_df['Model']=='Random search', 'Test (Sep–Nov → Okt–Des)'].iloc[0]:.4f}** "
-            f"dengan CR **{rs_cr:.4f}**."
-        )
+# ==============================================================================
+# BABAK 5 — PENUTUP INTERAKTIF: UJI KETAHANAN BOBOT
+# ==============================================================================
+st.markdown('<div class="chapter-tag">05 &middot; Coba Sendiri</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="chapter-headline">'
+    "Bobot tetap stabil pada gangguan +-10%, dan baru goyah jika peran CPC diturunkan drastis"
+    "</div>",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="story-p">'
+    "Geser ketiga slider di bawah untuk menguji ketahanan rekomendasi secara langsung. "
+    "Coba turunkan bobot <strong>CPC</strong> perlahan dan perhatikan kapan peringkat Google Ads dan Meta Ads "
+    "mulai tertukar kembali di periode uji."
+    "</div>",
+    unsafe_allow_html=True,
+)
 
-# ------------------------------------------------------------------------------
-# TAB 3: ANALISIS SENSITIVITAS INTERAKTIF
-# ------------------------------------------------------------------------------
-with tab3:
-    st.subheader("Simulasi Penyesuaian Bobot Secara Langsung (What-If Analysis)")
-    st.caption(
-        "Geser bobot relatif tiap kriteria di bawah ini (otomatis dinormalisasi agar total = 100%) "
-        "untuk melihat seberapa besar perubahan bobot sebelum peringkat rekomendasi berubah."
-    )
+s1, s2, s3 = st.columns(3)
+raw_ctr = s1.slider("Bobot relatif CTR", 0.01, 1.00, float(round(best_weights[0], 3)), 0.01)
+raw_cpc = s2.slider("Bobot relatif CPC", 0.01, 1.00, float(round(best_weights[1], 3)), 0.01)
+raw_cvr = s3.slider("Bobot relatif CVR", 0.01, 1.00, float(round(best_weights[2], 3)), 0.01)
 
-    s1, s2, s3 = st.columns(3)
-    raw_ctr = s1.slider("Bobot Relatif CTR", 0.01, 1.00, float(round(best_weights[0], 3)), 0.01)
-    raw_cpc = s2.slider("Bobot Relatif CPC", 0.01, 1.00, float(round(best_weights[1], 3)), 0.01)
-    raw_cvr = s3.slider("Bobot Relatif CVR", 0.01, 1.00, float(round(best_weights[2], 3)), 0.01)
+sim_w = np.array([raw_ctr, raw_cpc, raw_cvr], dtype=float)
+sim_w = sim_w / sim_w.sum()
+sim_test = mean_correlation(sim_w, TEST_IDX, ds.local_priorities, ds.next_roas)
+sim_rec = build_recommendations(sim_w, TEST_IDX, ds.months, ds.local_priorities, ds.next_roas)
+perfect_months = int(sim_rec.groupby("bulan_target")["cocok"].all().sum())
 
-    sim_weights = np.array([raw_ctr, raw_cpc, raw_cvr], dtype=float)
-    sim_weights = sim_weights / sim_weights.sum()
+status_cls = "callout-box" if sim_test >= 0.99 else "callout-warn"
+status_msg = (
+    f"Dengan komposisi <strong>CTR {sim_w[0]*100:.0f}% &middot; CPC {sim_w[1]*100:.0f}% &middot; CVR {sim_w[2]*100:.0f}%</strong>, "
+    f"korelasi Test = <strong>{sim_test:.2f}</strong> "
+    f"(<strong>{perfect_months} dari 3 bulan</strong> cocok sepenuhnya dengan peringkat ROAS aktual)."
+)
+st.markdown(f'<div class="{status_cls}">{status_msg}</div>', unsafe_allow_html=True)
 
-    sim_train = mean_correlation(sim_weights, TRAIN_IDX, ds.local_priorities, ds.next_roas)
-    sim_valid = mean_correlation(sim_weights, VALID_IDX, ds.local_priorities, ds.next_roas)
-    sim_test = mean_correlation(sim_weights, TEST_IDX, ds.local_priorities, ds.next_roas)
-
-    ga_train_score = eval_df.loc[eval_df["Model"] == "AHP–GA", "Train (Jan–Jun)"].iloc[0]
-    ga_valid_score = eval_df.loc[eval_df["Model"] == "AHP–GA", "Validasi (Jul–Agu)"].iloc[0]
-
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Bobot Ternormalisasi", f"{sim_weights[0]:.2f} / {sim_weights[1]:.2f} / {sim_weights[2]:.2f}")
-    m2.metric("Korelasi Train", f"{sim_train:.4f}", delta=f"{sim_train - ga_train_score:+.4f}")
-    m3.metric("Korelasi Validasi", f"{sim_valid:.4f}", delta=f"{sim_valid - ga_valid_score:+.4f}")
-    m4.metric("Korelasi Test", f"{sim_test:.4f}", delta=f"{sim_test - ga_test_score:+.4f}")
-
-    sim_rec = build_recommendations(sim_weights, TEST_IDX, ds.months, ds.local_priorities, ds.next_roas)
-    st.dataframe(
-        sim_rec.sort_values(["bulan_target", "peringkat_rekomendasi"]).style.format({
-            "skor": "{:.4f}",
-            "ROAS_aktual": "{:.4f}",
-        }),
-        width="stretch",
-        hide_index=True,
-    )
-
-    st.divider()
-    st.subheader("Uji Gangguan Sistematis (One-at-a-Time: −50% s.d. +50%)")
-    st.caption("Termasuk titik uji standar notebook (−10% dan +10%) untuk melihat batas ketahanan bobot AHP–GA.")
+col_s1, col_s2 = st.columns([1.25, 1])
+with col_s1:
     sweep_df = run_sensitivity_sweep(best_weights, ds.local_priorities, ds.next_roas)
-
-    fig_sens = px.line(
-        sweep_df,
-        x="perubahan_persen",
-        y="korelasi_test",
-        color="kriteria_diubah",
-        markers=True,
-        labels={
-            "perubahan_persen": "Perubahan Bobot Kriteria (%)",
-            "korelasi_test": "Rata-rata Korelasi Spearman (Test)",
-            "kriteria_diubah": "Kriteria Diubah",
-        },
+    fig_sens = go.Figure()
+    sens_colors = {"CTR": COLOR_BLUE, "CPC": COLOR_TEAL, "CVR": COLOR_AMBER}
+    for crit in CRITERIA:
+        sub = sweep_df[sweep_df["kriteria_diubah"] == crit]
+        fig_sens.add_trace(go.Scatter(
+            x=sub["perubahan_persen"], y=sub["korelasi_test"],
+            mode="lines+markers", name=crit,
+            line=dict(color=sens_colors[crit], width=2.4),
+            marker=dict(size=6),
+        ))
+    fig_sens.add_vrect(
+        x0=-10, x1=10,
+        fillcolor="rgba(15, 118, 110, 0.10)", line_width=0,
+        annotation_text="Zona +-10%", annotation_position="top left",
     )
-    fig_sens.add_vrect(x0=-10, x1=10, fillcolor="rgba(16, 185, 129, 0.12)", line_width=0, annotation_text="Zona ±10% (Notebook)")
-    fig_sens.update_layout(yaxis_range=[-0.1, 1.08], height=350, margin=dict(t=25, b=20))
-    st.plotly_chart(fig_sens, width="stretch")
+    fig_sens.update_xaxes(title="Gangguan satu bobot (%)", showgrid=False)
+    fig_sens.update_yaxes(range=[-0.1, 1.08], title="Korelasi Test", gridcolor="rgba(148, 163, 184, 0.2)")
+    base_fig(fig_sens, height=275, title=dict(text="Uji Sensitivitas Sistematis (-50% s.d. +50%)", font=dict(size=13)))
+    fig_sens.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1))
+    st.plotly_chart(fig_sens, width="stretch", config=PLOT_CONFIG)
 
-    notebook_sens = sweep_df[sweep_df["perubahan_persen"].isin([-10, 10])][
-        ["kriteria_diubah", "perubahan_persen", "korelasi_test", "w_CTR", "w_CPC", "w_CVR"]
-    ]
-    st.dataframe(
-        notebook_sens.style.format({
-            "korelasi_test": "{:.4f}",
-            "w_CTR": "{:.4f}",
-            "w_CPC": "{:.4f}",
-            "w_CVR": "{:.4f}",
-        }),
-        width="stretch",
-        hide_index=True,
-    )
+with col_s2:
+    # Tabel ringkas hasil simulasi 3 bulan test
+    sim_compact = []
+    for m_str, grp in sim_rec.sort_values(["bulan_target", "peringkat_rekomendasi"]).groupby("bulan_target"):
+        urutan = " > ".join(p.replace(" Ads", "") for p in grp["platform"])
+        sesuai = "Cocok" if grp["cocok"].all() else "Tertukar"
+        sim_compact.append({"Bulan": m_str, "Urutan Rekomendasi": urutan, "Status": sesuai})
+    st.markdown("**Hasil Peringkat Simulasi (Okt-Des)**")
+    st.dataframe(pd.DataFrame(sim_compact), width="stretch", hide_index=True)
+    st.caption("Urutan ROAS aktual di ketiga bulan adalah TikTok > Meta > Google.")
 
-# ------------------------------------------------------------------------------
-# TAB 4: EKSPLORASI DATA & TRACE HITUNGAN
-# ------------------------------------------------------------------------------
-with tab4:
-    st.subheader("Tren Indikator Bulanan per Platform (2024)")
-    monthly_reset = ds.monthly.reset_index()
-    monthly_reset["month_str"] = monthly_reset["month"].astype(str)
+# ==============================================================================
+# LAMPIRAN TEKNIS (TERLIPAT — SIAP DIBUKA SAAT TANYA JAWAB DOSEN)
+# ==============================================================================
+st.markdown('<div class="chapter-tag">Lampiran Teknis (Opsional untuk Tanya Jawab)</div>', unsafe_allow_html=True)
 
-    metric_choice = st.selectbox("Pilih Indikator untuk Ditampilkan:", ["ROAS", "CPC", "CTR", "CVR"])
-    fig_trend = px.line(
-        monthly_reset,
-        x="month_str",
-        y=metric_choice,
-        color="platform",
-        markers=True,
-        labels={"month_str": "Bulan", metric_choice: metric_choice, "platform": "Platform"},
-        color_discrete_map={
-            "TikTok Ads": "#0EA5E9",
-            "Meta Ads": "#6366F1",
-            "Google Ads": "#F97316",
-        },
-    )
-    fig_trend.update_layout(height=340, margin=dict(t=20, b=20))
-    st.plotly_chart(fig_trend, width="stretch")
-
-    st.divider()
-    st.subheader("Trace Langkah Perhitungan per Bulan (Untuk Demonstrasi & Tanya Jawab)")
+with st.expander("Lampiran 1: Penelusuran hitungan per bulan (data mentah -> prioritas lokal -> skor)"):
     pair_options = [
-        f"Indeks {row['indeks']}: {row['bulan_indikator']} → Target {row['bulan_target']} ({row['bagian'].upper()})"
+        f"{row['bulan_indikator']} -> Target {row['bulan_target']} ({row['bagian'].upper()})"
         for _, row in ds.split_table.iterrows()
     ]
-    selected_pair = st.selectbox("Pilih Pasangan Bulan:", pair_options, index=8)
+    selected_pair = st.selectbox("Pilih pasangan bulan:", pair_options, index=0)
     idx = pair_options.index(selected_pair)
-
     cur_m = ds.months[idx]
     nxt_m = ds.months[idx + 1]
+
     raw_m = ds.monthly.loc[cur_m].reindex(PLATFORMS)[CRITERIA]
     lp_df = pd.DataFrame(ds.local_priorities[idx], index=PLATFORMS, columns=["CTR (norm)", "1/CPC (norm)", "CVR (norm)"])
     scores_ga = ds.local_priorities[idx] @ best_weights
     scores_init = ds.local_priorities[idx] @ initial_weights
     roas_next = ds.next_roas[idx]
-
-    trace_res = pd.DataFrame({
-        "Skor AHP Awal": scores_init,
+    trace_df = pd.DataFrame({
+        "Skor Awal": scores_init,
         "Rank Awal": ranks(scores_init).astype(int),
-        "Skor AHP–GA": scores_ga,
-        "Rank AHP–GA": ranks(scores_ga).astype(int),
+        "Skor GA": scores_ga,
+        "Rank GA": ranks(scores_ga).astype(int),
         f"ROAS {nxt_m}": roas_next,
         "Rank ROAS": ranks(roas_next).astype(int),
     }, index=PLATFORMS)
 
-    t1, t2, t3 = st.columns(3)
-    with t1:
-        st.markdown(f"**1. Indikator Mentah ({cur_m})**")
-        st.dataframe(raw_m.style.format("{:.4f}"), width="stretch")
-    with t2:
-        st.markdown(f"**2. Prioritas Lokal $v_{{pj}}$ ({cur_m})**")
-        st.dataframe(lp_df.style.format("{:.4f}"), width="stretch")
-    with t3:
-        st.markdown(f"**3. Skor vs Target ROAS ({nxt_m})**")
-        st.dataframe(trace_res.style.format({
-            "Skor AHP Awal": "{:.4f}",
-            "Skor AHP–GA": "{:.4f}",
-            f"ROAS {nxt_m}": "{:.4f}",
-        }), width="stretch")
-
+    st.markdown(f"**Indikator mentah ({cur_m})**")
+    st.dataframe(raw_m.style.format("{:.4f}"), width="stretch")
+    st.markdown(f"**Prioritas lokal ternormalisasi ({cur_m})**")
+    st.dataframe(lp_df.style.format("{:.4f}"), width="stretch")
+    st.markdown(f"**Skor rekomendasi vs. ROAS aktual ({nxt_m})**")
+    st.dataframe(trace_df.style.format({"Skor Awal": "{:.4f}", "Skor GA": "{:.4f}", f"ROAS {nxt_m}": "{:.2f}x"}), width="stretch")
     st.caption(
-        f"Korelasi Spearman pada pasangan ini: AHP Awal = **{spearman(scores_init, roas_next):.4f}**, "
-        f"AHP–GA = **{spearman(scores_ga, roas_next):.4f}**."
+        f"Korelasi Spearman pasangan ini: AHP awal = {spearman(scores_init, roas_next):.4f}, "
+        f"AHP-GA = {spearman(scores_ga, roas_next):.4f}."
     )
 
-# ------------------------------------------------------------------------------
-# TAB 5: FORMULASI MATEMATIS & KETERBATASAN
-# ------------------------------------------------------------------------------
-with tab5:
-    st.subheader("Formulasi Model Optimasi AHP–GA")
-    st.markdown("**1. Variabel Keputusan (Kromosom 3 Gen Skala Saaty)**")
+with st.expander("Lampiran 2: Benchmark 4 konfigurasi parameter x 5 seed & matriks AHP terpilih"):
+    exp_df, sum_df, mean_curves = cached_benchmark(
+        generations=generations,
+        crossover_rate=0.80,
+        cr_limit=cr_limit,
+        initial_genes=initial_genes,
+    )
+    st.markdown("**Ringkasan 4 konfigurasi x 5 seed (11, 22, 33, 44, 55)**")
+    st.dataframe(
+        sum_df.style.format({
+            "mutasi": "{:.2f}", "train_mean": "{:.4f}", "train_std": "{:.4f}",
+            "validasi_mean": "{:.4f}", "validasi_std": "{:.4f}",
+            "test_mean": "{:.4f}", "detik_mean": "{:.4f}",
+        }),
+        width="stretch",
+        hide_index=True,
+    )
+    details = ahp_details(best_genes)
+    st.markdown("**Matriks perbandingan berpasangan AHP-GA (run aktif)**")
+    st.dataframe(pd.DataFrame(details["matrix"], index=CRITERIA, columns=CRITERIA).style.format("{:.4f}"), width="stretch")
+    st.caption(f"Eigenvalue ~ {details['eigenvalue']:.4f} | CI = {details['ci']:.4f} | RI = 0,58 | CR = {details['cr']:.4f}")
+
+with st.expander("Lampiran 3: Formulasi matematis lengkap dan keterbatasan"):
     st.latex(
-        r"x = (a, b, c) \in \left\{\tfrac{1}{9}, \tfrac{1}{8}, \dots, 1, \dots, 8, 9\right\}^3, \quad "
+        r"x = (a, b, c) \in \left\{\tfrac{1}{9}, \dots, 1, \dots, 9\right\}^3, \quad "
         r"A(x) = \begin{bmatrix} 1 & a & b \\ 1/a & 1 & c \\ 1/b & 1/c & 1 \end{bmatrix}"
     )
-
-    st.markdown("**2. Bobot Kriteria & Konsistensi AHP**")
     st.latex(
         r"w_i = \frac{1}{3}\sum_{j=1}^{3}\frac{A_{ij}}{\sum_{k=1}^{3} A_{kj}}, \qquad "
         r"\lambda_{\max} \approx \frac{1}{3}\sum_{i=1}^{3}\frac{(Aw)_i}{w_i}, \qquad "
         r"\text{CI} = \frac{\lambda_{\max}-3}{2}, \qquad \text{CR} = \frac{\text{CI}}{0.58}"
     )
-
-    st.markdown("**3. Skor Platform & Fungsi Objektif (Maksimasi Korelasi Spearman Train)**")
     st.latex(
         r"S_{p,t} = \sum_{j=1}^{3} w_j v_{pj,t}, \qquad "
-        r"\max_{x} \; F(x) = \frac{1}{|T_{\text{train}}|} \sum_{t \in T_{\text{train}}} \rho\left(S_t, \text{ROAS}_{t+1}\right)"
+        r"\text{fitness}(x) = \begin{cases} "
+        r"\frac{1}{|T_{\text{train}}|} \sum_{t \in T_{\text{train}}} \rho(S_t, \text{ROAS}_{t+1}), & \text{CR}(x) \le 0.10 \\ "
+        r"-2 - \text{CR}(x), & \text{CR}(x) > 0.10 "
+        r"\end{cases}"
     )
-
-    st.markdown("**4. Kendala & Mekanisme Penalti**")
-    st.latex(
-        r"\text{subject to } \quad \text{CR}(x) \le 0.10 \qquad \Longrightarrow \qquad "
-        r"\text{fitness}(x) = \begin{cases} F(x), & \text{jika } \text{CR}(x) \le 0.10 \\ -2 - \text{CR}(x), & \text{jika } \text{CR}(x) > 0.10 \end{cases}"
-    )
-
-    st.divider()
-    st.subheader("Keterbatasan Metodologis & Adaptasi dari Pradini dkk. (2024)")
     st.markdown(
         """
-        - **Adaptasi utama**: Mengubah penilaian subjektif 5 kriteria / 7 platform statis pada Pradini dkk. (2024)
-          menjadi 3 kriteria kuantitatif (`CTR`, `CPC`, `CVR`) pada 3 platform dengan evaluasi kronologis
-          (`Train` 6 pasang, `Validasi` 2 pasang, `Test` 3 pasang), penalti konsistensi `CR ≤ 0.10`, dan mutasi penggantian nilai.
-        - **Interpretasi jujur**: Pada ruang pencarian kecil ($17^3 = 4.913$ kandidat) dan 3 alternatif,
-          *Random Search* juga mencapai korelasi `1.00`. Artinya, optimasi bobot terbukti jauh mengungguli
-          baseline AHP awal (`0.50`), tetapi belum membuktikan mekanisme evolusi GA lebih unggul daripada
-          pencarian acak pada dimensi 3 gen.
-        - **Keterbatasan data**: Dataset bersifat **sintetis** dan agregasi bulanan menggabungkan negara,
-          industri, serta tipe kampanye sehingga hasil tidak boleh ditafsirkan sebagai hubungan kausal di dunia nyata.
+        **Adaptasi dari Pradini dkk. (2024):** indikator kuantitatif bulanan (`CTR`, `CPC`, `CVR`) pada 3 platform,
+        mutasi penggantian nilai pada skala Saaty, penegakan kendala konsistensi `CR <= 0,10` lewat penalti,
+        dan evaluasi kronologis (Train, Validasi, Test).
+
+        **Keterbatasan:** dataset sintetis, hanya 3 alternatif dan 11 pasangan bulan, serta agregasi bulanan
+        mencampur negara, industri, dan format kampanye sehingga bukan perbandingan kausal antarplatform.
         """
     )

@@ -15,7 +15,7 @@ Pemilihan bobot kriteria dalam *Analytic Hierarchy Process* (AHP) secara manual 
 - **Implementasi *from scratch*** untuk perhitungan AHP, korelasi peringkat Spearman, Algoritma Genetika (GA), dan pembanding *Random Search* (tanpa pustaka optimasi *black-box*).
 - **Penegakan kendala konsistensi AHP** ($\text{CR} \le 0{,}10$) secara eksplisit melalui fungsi penalti saat evolusi.
 - **Evaluasi kronologis (*out-of-time*)**: indikator bulan berjalan ($t$) membentuk peringkat rekomendasi untuk bulan berikutnya ($t+1$) dan diuji terhadap peringkat **ROAS aktual** bulan $t+1$ (Train 6 pasang, Validasi 2 pasang, Test 3 pasang).
-- **Dasbor Interaktif Streamlit (`app.py`)** untuk demonstrasi langsung saat presentasi akhir: pengaturan parameter GA, visualisasi lintasan konvergensi, front Pareto (*Korelasi vs. CR*), simulasi sensitivitas bobot secara *real-time*, dan *trace* perhitungan per bulan.
+- **Halaman *Data Storytelling* Interaktif Streamlit (`app.py`)** untuk demonstrasi langsung saat presentasi akhir: alur narasi visual 5 babak (profil data, konflik bobot awal, optimasi GA & konvergensi, Front Pareto *Korelasi vs. CR*, pembuktian periode test, dan simulasi sensitivitas bobot secara *real-time*).
 
 ---
 
@@ -121,16 +121,16 @@ Pastikan Python 3.10+ sudah terpasang, lalu jalankan dari folder root repositori
 python -m pip install -r requirements.txt
 ```
 
-### 2. Menjalankan Dasbor Interaktif Streamlit
+### 2. Menjalankan Halaman Interaktif Streamlit
 ```bash
 streamlit run app.py
 ```
-Dasbor menyediakan 5 tab interaktif:
-1. **Ringkasan & Rekomendasi** — KPI utama, bobot optimal, matriks AHP, dan peringkat platform test.
-2. **Konvergensi & Front Pareto** — lintasan konvergensi per generasi, *trade-off* Korelasi vs. CR, dan *benchmark* 4 konfigurasi × 5 seed.
-3. **Sensitivitas Interaktif** — *slider* simulasi bobot *real-time* dan kurva gangguan sistematis `−50%` s.d. `+50%`.
-4. **Eksplorasi Data & Trace** — tren bulanan indikator dan penelusuran hitungan per pasangan bulan.
-5. **Formulasi Matematis** — ringkasan model optimasi dan catatan keterbatasan.
+Aplikasi disusun dalam format **cerita visual satu halaman** (5 babak + lampiran teknis terlipat):
+1. **01 · Mengenal Data** — *small multiples* 4 indikator (`CTR`, `CPC`, `CVR`, `ROAS`) dan tren bulanan 2024.
+2. **02 · Konflik** — *slope chart* yang menunjukkan bagaimana asumsi AHP awal menukar posisi Google Ads dan Meta Ads.
+3. **03 · Titik Balik** — *dumbbell chart* pergeseran bobot, kontrol parameter GA *inline*, lintasan konvergensi, dan Front Pareto (*Korelasi vs. CR*).
+4. **04 · Pembuktian pada Periode Baru** — hasil evaluasi Test (Okt–Des 2024) dan perbandingan kritis terhadap *Random Search*.
+5. **05 · Coba Sendiri** — simulasi geser bobot *real-time* dan kurva ketahanan `−50%` s.d. `+50%`, diikuti 3 lampiran teknis (trace bulanan, benchmark 4 konfigurasi × 5 seed, dan formulasi LaTeX).
 
 ### 3. Menjalankan Notebook Reproducible
 Buka `Optimasi_Bobot_AHP_GA.ipynb` melalui Jupyter atau VS Code, pilih kernel Python yang sama, lalu jalankan seluruh sel secara berurutan (Bagian 1 sampai 14).
